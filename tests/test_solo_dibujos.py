@@ -132,3 +132,20 @@ def test_la_primera_vez_el_taller_de_esta_maquina_hace_su_token(monkeypatch, tmp
     assert len(token) >= 24 and archivo.read_text().strip() == token       # largo como para que la puerta lo acepte
     assert archivo.stat().st_mode & 0o777 == 0o600
     assert cli.token_de_esta_maquina() == token                            # y la segunda vez, el mismo
+
+
+def test_el_enlace_de_un_taller_de_esta_maquina_se_abre_aca(monkeypatch, tmp_path, capsys):
+    import argparse
+
+    from taller import cli
+    monkeypatch.setattr(ajustes, "carpeta", lambda: tmp_path)
+    monkeypatch.delenv("TALLER_URL", raising=False)
+    monkeypatch.setenv("TALLER_TOKEN", "un-token-de-prueba-bien-largo-0123456789")
+    assert cli.enlace(argparse.Namespace(sin_qr=False)) == 0
+    dicho = capsys.readouterr().out
+    assert "esta máquina" in dicho and "celular" not in dicho             # a localhost no se llega desde el celular
+    assert dicho.rstrip().endswith(f"{ajustes.LOCAL}/entrar#un-token-de-prueba-bien-largo-0123456789")
+    monkeypatch.setenv("TALLER_URL", "https://taller.example")            # el de casa sí: ese es para el celular
+    cli.enlace(argparse.Namespace(sin_qr=True))
+    dicho = capsys.readouterr().out
+    assert "celular" in dicho and "https://taller.example/entrar#" in dicho

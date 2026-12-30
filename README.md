@@ -59,7 +59,7 @@ del trazo, la que lee el agente, es [`src/taller/trazo.md`](src/taller/trazo.md)
 La primera vez hace un token en `~/.config/taller/token`: es la llave de tu
 taller. Para entrar a la página, en otra terminal:
 
-    uv run taller enlace --sin-qr
+    uv run taller enlace
 
 Te da un link que se usa una vez por navegador (el token va después del `#`,
 que el navegador no manda ni queda en logs) y deja una cookie. En

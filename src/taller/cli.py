@@ -291,13 +291,18 @@ def instalar(a) -> int:
 
 
 def enlace(a) -> int:
-    """El link para entrar a la página desde otro dispositivo, una vez. El token
-    va después del #: el navegador no lo manda en el pedido ni queda en logs."""
+    """El link para entrar a la página, una vez por navegador. El token va
+    después del #: el navegador no lo manda en el pedido ni queda en logs."""
+    from urllib.parse import urlparse
     c = Cliente()
     url = f"{c.url}/entrar#{c.token}"
-    print("Abrilo en el celular (o escaneá el QR); entra una vez y queda guardado.")
+    en_esta_maquina = urlparse(c.url).hostname in ("localhost", "127.0.0.1")
+    if en_esta_maquina:                  # a un taller de acá no se llega desde otro dispositivo
+        print("Abrilo en el navegador de esta máquina; entra una vez y queda guardado.")
+    else:
+        print("Abrilo en el celular (o escaneá el QR); entra una vez y queda guardado.")
     print("Es como el token: no lo compartas.\n")
-    if shutil.which("qrencode") and not a.sin_qr:
+    if not en_esta_maquina and shutil.which("qrencode") and not a.sin_qr:
         subprocess.run(["qrencode", "-t", "ANSIUTF8", "-m", "2", url])
     print(url)
     return 0
