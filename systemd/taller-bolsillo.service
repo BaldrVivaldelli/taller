@@ -1,0 +1,17 @@
+# El taller en esta máquina (http://localhost:8095). Si hay un taller de casa dicho en ~/.config/taller/url,
+# es su bolsillo: sincroniza los dibujos con él cuando llega (ver README, «Un taller en casa, y el bolsillo»).
+# Se instala con `make bolsillo`; se para con `systemctl --user stop taller-bolsillo`.
+[Unit]
+Description=taller: los dibujos en esta máquina, y la vuelta con el taller de casa si hay uno
+After=network-online.target
+
+[Service]
+ExecStart=%h/.local/bin/taller bolsillo
+Restart=always
+RestartSec=10
+# El Chromium del pintor (las imágenes de los dibujos).
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target

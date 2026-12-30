@@ -1,0 +1,16 @@
+# La aguja: coser el cuaderno del taller con Baldr (ver README, «La charla y la aguja»).
+# Se instala con `make aguja`; se para con `systemctl --user stop taller-aguja`.
+[Unit]
+Description=taller aguja: lo que se pide en la página lo escribe un agente por Baldr
+After=network-online.target
+
+[Service]
+ExecStart=%h/.local/bin/taller aguja
+Restart=always
+RestartSec=30
+# Los agentes que lanza Baldr (claude, codex por mise; kiro-cli) y git.
+Environment=PATH=%h/.local/share/mise/shims:%h/.local/bin:/usr/local/bin:/usr/bin
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target

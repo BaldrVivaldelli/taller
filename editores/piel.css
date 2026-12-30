@@ -1,0 +1,107 @@
+/* La piel del plano: la interfaz «simple» de draw.io, vestida como la moderna.
+   Se inyecta en el iframe (piel.js); draw.io queda tal cual vino. */
+.geEditor {
+  --piel-barra: light-dark(#ffffff, #1b1e22);
+  --piel-grupo: light-dark(#f1f3f6, #24282e);
+  --piel-linea: light-dark(#dfe3e8, #30353c);
+  --piel-tinta: light-dark(#454b54, #b9bec6);
+  --piel-fuerte: light-dark(#1f2329, #e8eaed);
+  --piel-pasar: light-dark(#e6e9ee, #2e333a);
+  --piel-acento: light-dark(#2f66e0, #6b9bff);
+  --piel-acento-fondo: light-dark(#dfe9ff, #2b3650);
+  --piel-sombra: 0 2px 10px light-dark(#0000001f, #00000073);
+  --dark-accent-color: #2b3650;
+  --dark-accent-text-color: #6b9bff;
+  --dark-active-accent-color: #34415f;
+  --ge-dark-panel-color: #1b1e22;
+  --ge-panel-color: #ffffff;
+}
+
+/* --- la barra de arriba */
+.geEditor.geSimple > .geSimpleMainMenu {
+  height: 60px !important; margin: 0; padding: 0 12px !important; gap: 6px;
+  display: flex; align-items: center;
+  background: var(--piel-barra); border-bottom: 1px solid var(--piel-linea);
+}
+.geSimpleMainMenu .geToolbarContainer { background: none; border: 0; height: 46px; box-sizing: border-box; display: flex; align-items: center; }
+.geSimpleMainMenu > .geFooterToolbar { flex: 1 1 0 !important; min-width: 0; }
+.geSimpleMainMenu > .geFooterToolbar > .geButton { margin-left: 0 !important; }
+.geSimpleMainMenu > .piel-derecha { flex: 1 1 0 !important; gap: 6px !important; }
+.geSimpleMainMenu > .geStatus, .piel-derecha > .geButtonContainer { display: none !important; }
+.geSimpleMainMenu > .piel-manos {
+  flex: 0 0 auto !important; gap: 4px !important; padding: 0 4px !important;
+  background: var(--piel-grupo) !important; border-radius: 12px;
+}
+.geSimple div.geSimpleMainMenu > a.geButton.geSimpleFileBtn:not(.geSketch *) {
+  height: 38px; padding: 0 12px; border-radius: 8px; opacity: 1; filter: none;
+  position: relative; margin-right: 12px; overflow: visible;
+}
+.geSimple div.geSimpleMainMenu > a.geButton.geSimpleFileBtn > span { font-size: 15px; color: var(--piel-fuerte); filter: none; }
+.geSimple div.geSimpleMainMenu > a.geButton.geSimpleFileBtn::after {
+  content: ""; position: absolute; right: -10px; top: 7px; bottom: 7px; width: 1px; background: var(--piel-linea);
+}
+.geSimple div.geSimpleMainMenu > a.geButton.geSimpleFileBtn:is(:hover, [aria-expanded="true"]) { background: var(--piel-pasar) !important; }
+
+/* --- los botones con ícono (data-icono lo pone piel.js; el dibujo llega en --icono) */
+.geEditor .geButton[data-icono], .piel-zoom button {
+  box-sizing: border-box; flex: 0 0 auto;
+  width: 38px !important; height: 38px !important; margin: 0 !important; padding: 0; border: 0; border-radius: 8px; position: relative; top: 0; vertical-align: middle;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: none !important; color: var(--piel-tinta); opacity: 1; filter: none !important; cursor: pointer;
+}
+.geEditor .geButton[data-icono][style*="display: none"] { display: none; }
+.geEditor .geButton[data-icono]::before, .piel-zoom button[data-icono]::before {
+  content: ""; position: absolute; inset: 0; margin: auto; width: 21px; height: 21px; background: currentColor;
+  -webkit-mask: var(--icono) center / contain no-repeat; mask: var(--icono) center / contain no-repeat;
+}
+.geEditor .geButton[data-icono] > * { display: none !important; }
+.geEditor .geButton[data-icono]:is(:hover, [aria-expanded="true"]), .piel-zoom button:hover { background: var(--piel-pasar) !important; color: var(--piel-fuerte); }
+.geEditor .geButton[data-icono]:is(.geActiveItem:not([data-icono="formato"]), .piel-abierto) { background: var(--piel-acento-fondo) !important; color: var(--piel-acento); }
+.geEditor .geButton[data-icono]:is(.mxDisabled, [disabled]) { opacity: .35; }
+.geEditor .geButton[data-icono]:focus-visible, .piel-zoom button:focus-visible { outline: 2px solid var(--piel-acento); outline-offset: -2px; }
+.geEditor .geButton[data-icono].piel-llevar { background: var(--piel-acento) !important; color: light-dark(#fff, #10151f); }
+.geEditor .geButton[data-icono].piel-llevar:hover { filter: brightness(1.1) !important; }
+/* lo que en esta piel vive en otro lado: el zoom, abajo; borrar, con la tecla o el menú */
+.geSimpleMainMenu .geZoomInput, .geSimpleMainMenu .piel-guardado { display: none !important; }
+/* el orden de las manos: elegir, mover, rectángulo, flecha, texto, a mano, más */
+.piel-manos > [data-icono="elegir"] { order: 1; }
+.piel-manos > [data-icono="mover"] { order: 2; }
+.piel-manos > [data-icono="rectangulo"] { order: 3; }
+.piel-manos > [data-icono="flecha"] { order: 4; }
+.piel-manos > [data-icono="texto"] { order: 5; }
+.piel-manos > [data-icono="trazo"] { order: 6; }
+.piel-manos > [data-icono="mas"] { order: 8; }
+
+/* --- lo que flota sobre el lienzo: las páginas y el zoom */
+.geEditor.geSimple > .geTabContainer, .piel-zoom {
+  position: absolute; bottom: 14px; z-index: 1; box-sizing: border-box; height: 46px; padding: 4px;
+  display: flex; align-items: center; gap: 4px;
+  background: var(--piel-barra); border: 1px solid var(--piel-linea); border-radius: 12px; box-shadow: var(--piel-sombra);
+}
+.geEditor.geSimple > .geTabContainer { left: calc(var(--piel-izq, 0px) + 14px); width: auto; max-width: calc(100% - var(--piel-izq, 0px) - var(--piel-der, 0px) - 250px); }
+.geEditor.geSimple > .geTabContainer[style*="display: none"] { display: none; }
+.piel-zoom { right: calc(var(--piel-der, 0px) + 14px); }
+.geTabContainer .geTab { height: 36px; box-sizing: border-box; border: 0; border-radius: 8px; display: inline-flex; align-items: center; }
+.geTabContainer .geTab[style*="display: none"] { display: none; }
+.geTabContainer .geTabScroller { order: -1; margin: 0; display: inline-flex; gap: 4px; }
+.geTabContainer .geControlTab { width: 36px; justify-content: center; }
+/* el menú de páginas, solo si hay más de una; el enlace a GitHub, nunca */
+.geTabContainer:not(:has(.gePageTab ~ .gePageTab)) > .geControlTab:nth-child(2), .geTabContainer a[href*="github.com"], .geTabContainer .piel-github { display: none !important; }
+.geTabContainer .gePageTab { font-weight: 550; }
+.piel-zoom button { width: 36px !important; height: 36px !important; }
+.piel-zoom button.piel-cuanto { width: 60px !important; font: 500 14px/1 inherit; font-family: inherit; color: var(--piel-fuerte); }
+.piel-zoom button.piel-uno { font: 700 12px/1 inherit; font-family: inherit; position: relative; margin-left: 9px; }
+.piel-zoom button.piel-uno::after { content: ""; position: absolute; left: -7px; top: 7px; bottom: 7px; width: 1px; background: var(--piel-linea); }
+
+/* --- los menús */
+.geEditor .mxPopupMenu { border: 1px solid var(--piel-linea); border-radius: 10px; padding: 4px 0; box-shadow: var(--piel-sombra); }
+
+@media (max-width: 760px) {
+  .geEditor .geButton[data-icono] { width: 34px !important; }
+  .geSimpleMainMenu, .geSimpleMainMenu .geToolbarContainer { gap: 2px !important; }
+}
+/* en el celular: buscar y exportar quedan en los menús, y abajo entran la página y el zoom */
+@media (max-width: 560px) {
+  .geEditor .geButton[data-icono="buscar"], .geEditor .geButton[data-icono="llevar"], .piel-zoom .piel-uno { display: none; }
+  .geEditor.geSimple > .geTabContainer { max-width: calc(100% - 200px); }
+}

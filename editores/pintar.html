@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>el pintor del taller</title>
+<script>window.EXCALIDRAW_ASSET_PATH = "/editores/croquis/";</script>
+<script type="module" src="/editores/croquis/pintar.js"></script>
+<script>
+// El plano: un draw.io embebido que queda abierto; cada pedido carga el XML y exporta un PNG.
+(() => {
+  const marco = document.createElement("iframe");
+  marco.style.cssText = "width:1600px;height:1000px;border:0";
+  marco.src = "/editores/drawio/index.html?embed=1&proto=json&spin=0&stealth=1&ui=min&noSaveBtn=1&noExitBtn=1&lang=es";
+  let pendiente = null;
+  addEventListener("message", (e) => {
+    if (e.source !== marco.contentWindow) return;
+    let m;
+    try { m = JSON.parse(e.data); } catch { return; }
+    if (m.event === "init") window.planoListo = true;
+    else if (m.event === "load" && pendiente)
+      marco.contentWindow.postMessage(JSON.stringify(
+        { action: "export", format: "png", scale: 2, border: 24, background: "#ffffff" }), "*");
+    else if (m.event === "export" && pendiente) { const p = pendiente; pendiente = null; p.ok(m.data); }
+  });
+  window.pintarPlano = (xml) => new Promise((ok, mal) => {
+    if (pendiente) return mal(new Error("el plano está ocupado con otro dibujo"));
+    pendiente = { ok, mal };
+    setTimeout(() => { if (pendiente) { pendiente = null; mal(new Error("draw.io no respondió en 30 s")); } }, 30000);
+    marco.contentWindow.postMessage(JSON.stringify({ action: "load", xml, autosave: 0 }), "*");
+  });
+  addEventListener("DOMContentLoaded", () => document.body.appendChild(marco));
+})();
+</script></head>
+<body></body></html>
